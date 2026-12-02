@@ -51,6 +51,7 @@ class Reference:
         nitro_bird = 598031301622104095
         contributor = 476852559311798280
 
+        cosmicduck = 1577330737865171074  # CosmicDuck
         galacduck = 698479120878665729  # GalacDuck
         legendary_duck = 662937489220173884  # LegendDuck
         super_duck = 637114917178048543  # SuperDuck
@@ -171,4 +172,34 @@ class ExclusiveColors:
         "Patreon Blue": {"id": 976157262718582784, "unlockers": [Reference.Roles.patreon_3]},
         "Nitro Pink": {"id": 976157185971204157, "unlockers": [Reference.Roles.nitro_bird]},
         "Contributor Gold": {"id": 976176253826654329, "unlockers": [Reference.Roles.contributor]},
+        """ new galaxy bird colors and cosmic duck colors """
+        "Galaxy Red Bird": {
+            "id": 1577337428505665576,
+            "unlockers": [Reference.Roles.cosmicduck, Reference.Roles.galacduck],
+        },
+        "Galaxy Orange Bird": {
+            "id": 1577336485915664435,
+            "unlockers": [Reference.Roles.cosmicduck, Reference.Roles.galacduck],
+        },
+        "Galaxy Yellow Bird": {
+            "id": 1577336423504150718,
+            "unlockers": [Reference.Roles.cosmicduck, Reference.Roles.galacduck],
+        },
+        "Galaxy Blue Bird": {
+            "id": 1577337428505665576,
+            "unlockers": [Reference.Roles.cosmicduck, Reference.Roles.galacduck],
+        },
+        "Galaxy Green Bird": {
+            "id": 1577336277076934848,
+            "unlockers": [Reference.Roles.cosmicduck, Reference.Roles.galacduck],
+        },
+        "Galaxy Violet Bird": {
+            "id": 1577338547067949176,
+            "unlockers": [Reference.Roles.cosmicduck, Reference.Roles.galacduck],
+        },
+        "Galaxy Pink Bird": {
+            "id": 1577338669491036180,
+            "unlockers": [Reference.Roles.cosmicduck, Reference.Roles.galacduck],
+        },
+        "Holographic Bird": {"id": 1577339559690108991, "unlockers": [Reference.Roles.cosmicduck]},
     }
