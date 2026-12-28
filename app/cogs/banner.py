@@ -207,23 +207,31 @@ class Banner(commands.Cog):
 
         Returns bytes object if byte is set to True.
         """
+        if not url.startswith("https://cdn.discordapp.com/"):
+            raise errors.InvalidParameterError(content="Only discord cdn links are supported.")
         try:
             async with aiohttp.ClientSession() as session:
-                async with session.get(url) as response:
+                async with session.get(url, allow_redirects=False) as response:
+                    if response.status != 200:
+                        raise errors.InvalidParameterError(content="Could not fetch the image.")
+
                     if response.content_type.startswith("image"):
-                        banner = await response.content.read()
+                        if response.content_length is not None and response.content_length / 1024 > 10240:
+                            raise errors.InvalidParameterError(
+                                content=f"Image must be less than 10240kb, yours is {int(response.content_length/1024)}kb."
+                            )
 
-                        if len(banner) / 1024 < 10240:
-                            if byte:
-                                return banner, response.content_type.split("/")[1]
-                            return url, response.content_type.split("/")[1]
-                        raise errors.InvalidParameterError(
-                            content=f"Image must be less than 10240kb, yours is {int(len(banner)/1024)}kb."
-                        )
+                        banner_buf = bytearray()
+                        async for chunk in response.content.iter_chunked(64 * 1024):
+                            banner_buf += chunk
+                            if len(banner_buf) > 1024 * 10240:
+                                raise errors.InvalidParameterError(content=f"Image must be less than 10240kb.")
 
-                    raise errors.InvalidParameterError(
-                        content=f"Link must be for an image file not {response.content_type}."
-                    )
+                        if byte:
+                            return bytes(banner_buf), response.content_type.split("/")[1]
+                        return url, response.content_type.split("/")[1]
+
+                    raise errors.InvalidParameterError(content=f"Link must be for an image file.")
 
         except aiohttp.InvalidURL:
             raise errors.InvalidParameterError(content="The link provided is not valid")
@@ -310,13 +318,12 @@ class Banner(commands.Cog):
 
         assert duration
         time, extra = calc_time([duration, ""])
-        if time == 0:
+        if not time:
             return await interaction.response.send_message("Wrong time syntax.", ephemeral=True)
 
         if not self.timed_banner_rotation.is_running():
             self.timed_banner_rotation.start()
 
-        assert time
         self.timed_banner_rotation.change_interval(seconds=time)
 
         await interaction.response.send_message(f"Banners are rotating every {get_time_string(time)}.", ephemeral=True)
@@ -347,8 +354,6 @@ class Banner(commands.Cog):
 
         url_: bytes | str
         if url:
-            if not url.startswith("https://cdn.discordapp.com"):
-                raise errors.InvalidParameterError(content="Only discord cdn links are supported")
             url_, img_type = await self.verify_url(url=url, byte=True)
 
         elif image:
@@ -392,7 +397,7 @@ class Banner(commands.Cog):
         queue: bool
             Queue this banner next in rotation
         """
-        url_: str | bytes
+        url_: bytes | str
         if url:
             url_, img_type = await self.verify_url(url=url, byte=not queue)
 
