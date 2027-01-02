@@ -39,7 +39,7 @@ class InternalError(Exception):
         # interaction = info if isinstance(info, Interaction) else None
         # context = info if isinstance(info, commands.Context) else None
 
-        embed = Embed(title=self.title, color=self.color, description=self.content.format(info=info))
+        embed = Embed(title=self.title, color=self.color, description=self.content)
 
         return embed
 
